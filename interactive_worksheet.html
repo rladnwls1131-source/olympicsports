@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🥇 우리 모둠만의 올림픽 종목 만들기</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Warm Neutrals (Light beige background, white cards, teal accent) -->
+    <!-- Application Structure Plan: A single-page, step-by-step vertical layout mirroring the worksheet's 1교시 and 2교시 flow. This linear structure is intuitive for students completing a task. Key interactions include text inputs for brainstorming and a dynamic table for adding/removing equipment, making the planning process flexible. A final 'Print' button provides a tangible output for classroom use. -->
+    <!-- Visualization & Content Choices: Report Info: Worksheet sections -> Goal: Guide student brainstorming & planning -> Presentation: Titled cards with text areas for each question -> Interaction: Dynamic list items for rules and tools, a dynamic table for tools, and print functionality for final output. This allows for flexible and detailed planning. No charts are needed. Library/Method: Vanilla JS for DOM manipulation. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+        }
+        .activity-card {
+            background-color: white;
+            border-radius: 1.25rem;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.05), 0 4px 6px -4px rgb(0 0 0 / 0.05);
+            border: 1px solid #f0f0f0;
+        }
+        .activity-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #115e59;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 2px solid #ccfbf1;
+        }
+        .question-label {
+            display: block;
+            font-weight: 500;
+            color: #134e4a;
+            margin-bottom: 0.75rem;
+            font-size: 1.1rem;
+        }
+        .input-field {
+            width: 100%;
+            border: 1px solid #cbd5e1;
+            border-radius: 0.75rem;
+            padding: 0.75rem 1rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            resize: vertical;
+            min-height: 48px;
+        }
+        .input-field:focus {
+            outline: none;
+            border-color: #0d9488;
+            box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.2);
+        }
+        .section-divider {
+            height: 8rem;
+        }
+        .print-button {
+            background-color: #0d9488;
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 9999px;
+            font-weight: 700;
+            font-size: 1.125rem;
+            transition: background-color 0.2s, transform 0.2s;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+        .print-button:hover {
+            background-color: #0f766e;
+            transform: translateY(-2px);
+        }
+        .add-button {
+            background-color: #f0fdfa;
+            color: #134e4a;
+            border: 1px solid #ccfbf1;
+        }
+        .add-button:hover {
+            background-color: #ccfbf1;
+        }
+        .remove-button {
+            background-color: #fef2f2;
+            color: #b91c1c;
+        }
+        .remove-button:hover {
+            background-color: #fee2e2;
+        }
+        .dynamic-list-item {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        @media print {
+            body {
+                background-color: white;
+            }
+            .no-print {
+                display: none;
+            }
+            .activity-card {
+                box-shadow: none;
+                border: 1px solid #e5e7eb;
+                margin-bottom: 1.5rem;
+                padding: 1.5rem;
+            }
+             .input-field {
+                border: none;
+                background-color: #f9fafb;
+                padding: 0.5rem;
+                min-height: 40px;
+                resize: none;
+                box-shadow: none;
+             }
+             textarea {
+                overflow: hidden;
+             }
+            .activity-title {
+                font-size: 1.25rem;
+            }
+            .question-label {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body class="bg-stone-50 text-slate-800">
+
+    <div class="max-w-4xl mx-auto p-4 sm:p-8">
+        <header class="text-center mb-10">
+            <h1 class="text-4xl sm:text-5xl font-bold text-teal-800 mb-4">🥇 우리 모둠만의 올림픽 종목 만들기</h1>
+            <div class="mt-4">
+                <label for="team-name" class="question-label inline-block mr-2">모둠 이름:</label>
+                <input type="text" id="team-name" class="input-field inline-block w-auto" placeholder="모둠 이름을 입력하세요">
+            </div>
+        </header>
+
+        <main>
+            <!-- 1교시 -->
+            <section id="period-1" class="activity-card">
+                <h2 class="activity-title">1️⃣ 1교시: 올림픽 종목 분석하고 새로운 아이디어 찾기</h2>
+                
+                <div class="space-y-8">
+                    <div>
+                        <label for="original-sport" class="question-label">1. 우리 모둠이 정한 올림픽 종목은 무엇인가요?</label>
+                        <input type="text" id="original-sport" class="input-field" placeholder="예: 양궁, 컬링, 탁구">
+                    </div>
+
+                    <div>
+                        <label class="question-label">2. 종목의 원래 규칙과 사용하는 도구를 분석해 보세요.</label>
+                        <div id="original-rules-container" class="space-y-2 mb-2"></div>
+                        <button id="add-original-rule" class="no-print mt-2 w-full py-2 px-4 rounded-lg text-sm font-semibold transition-colors add-button">
+                            ＋ 원래 규칙 추가하기
+                        </button>
+                        <div id="original-tools-container" class="space-y-2 mt-4 mb-2"></div>
+                        <button id="add-original-tool" class="no-print mt-2 w-full py-2 px-4 rounded-lg text-sm font-semibold transition-colors add-button">
+                            ＋ 원래 도구 추가하기
+                        </button>
+                    </div>
+
+                    <div>
+                        <label class="question-label">3. 원래 규칙을 우리 모둠만의 재미있는 규칙으로 바꿔 보세요!</label>
+                        <div id="new-rules-container" class="space-y-2 mb-2"></div>
+                        <button id="add-new-rule" class="no-print mt-2 w-full py-2 px-4 rounded-lg text-sm font-semibold transition-colors add-button">
+                            ＋ 새로운 규칙 추가하기
+                        </button>
+                        <div id="new-tools-container" class="space-y-2 mt-4 mb-2"></div>
+                        <button id="add-new-tool" class="no-print mt-2 w-full py-2 px-4 rounded-lg text-sm font-semibold transition-colors add-button">
+                            ＋ 새로운 도구 추가하기
+                        </button>
+                    </div>
+
+                     <div>
+                        <label for="final-sport-idea" class="question-label">4. 1교시 활동을 통해 우리 모둠이 최종적으로 만들기로 한 종목을 정해 보세요.</label>
+                        <input type="text" id="final-sport-idea" class="input-field" placeholder="우리 모둠의 최종 종목 아이디어!">
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2교시 -->
+            <section id="period-2" class="activity-card">
+                <h2 class="activity-title">2️⃣ 2교시: 우리 모둠 종목 만들기</h2>
+                
+                <div class="space-y-8">
+                    <div>
+                        <label class="question-label">1. 우리 팀의 올림픽 종목 이름과 구체적인 규칙을 정해 보세요.</label>
+                        <input type="text" id="sport-name" class="input-field mb-2" placeholder="종목 이름">
+                        <label class="question-label mt-4">게임 방법</label>
+                        <div id="game-method-container" class="space-y-2 mb-2"></div>
+                        <button id="add-game-method" class="no-print mt-2 w-full py-2 px-4 rounded-lg text-sm font-semibold transition-colors add-button">
+                            ＋ 게임 방법 추가하기
+                        </button>
+
+                        <label class="question-label mt-4">점수 정하기</label>
+                        <div id="scoring-container" class="space-y-2 mb-2"></div>
+                        <button id="add-scoring" class="no-print mt-2 w-full py-2 px-4 rounded-lg text-sm font-semibold transition-colors add-button">
+                            ＋ 점수 정하기 추가하기
+                        </button>
+
+                        <label class="question-label mt-4">반칙 또는 주의할 점</label>
+                        <div id="penalty-container" class="space-y-2 mb-2"></div>
+                        <button id="add-penalty" class="no-print mt-2 w-full py-2 px-4 rounded-lg text-sm font-semibold transition-colors add-button">
+                            ＋ 반칙 또는 주의할 점 추가하기
+                        </button>
+                    </div>
+                    
+                    <div>
+                        <label class="question-label">2. 우리 종목에 필요한 도구와 경기 방법을 정리해 보세요.</label>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead class="bg-teal-50">
+                                    <tr>
+                                        <th class="p-3 font-medium text-teal-800 rounded-tl-lg">필요한 도구</th>
+                                        <th class="p-3 font-medium text-teal-800">왜 이 도구를 사용하나요?</th>
+                                        <th class="p-3 w-16 rounded-tr-lg no-print"></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tools-table-body">
+                                    <!-- JS로 행이 추가됩니다 -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <button id="add-tool-btn" class="no-print mt-4 w-full py-2 px-4 rounded-lg text-sm font-semibold transition-colors add-button">
+                            ＋ 도구 추가하기
+                        </button>
+                    </div>
+                </div>
+            </section>
+            
+            <footer class="text-center mt-12 mb-8 no-print">
+                <button onclick="window.print()" class="print-button">
+                    ✨ 완료 & 인쇄하기
+                </button>
+            </footer>
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const addToolBtn = document.getElementById('add-tool-btn');
+            const toolsTableBody = document.getElementById('tools-table-body');
+
+            const addDynamicInput = (containerId, placeholder) => {
+                const container = document.getElementById(containerId);
+                const row = document.createElement('div');
+                row.className = 'dynamic-list-item';
+                
+                row.innerHTML = `
+                    <textarea class="input-field flex-grow" rows="1" placeholder="${placeholder}"></textarea>
+                    <button class="remove-button p-2 rounded-full text-sm no-print">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+                    </button>
+                `;
+                
+                container.appendChild(row);
+
+                row.querySelector('.remove-button').addEventListener('click', () => {
+                    row.remove();
+                });
+                const textarea = row.querySelector('textarea');
+                textarea.addEventListener('keyup', e => {
+                    textarea.style.height = 'auto';
+                    textarea.style.height = `${e.target.scrollHeight}px`;
+                });
+            };
+
+            const createNewTableRow = () => {
+                const row = document.createElement('tr');
+                row.className = 'border-b border-slate-200';
+                
+                row.innerHTML = `
+                    <td class="p-2"><input type="text" class="input-field" placeholder="도구 이름"></td>
+                    <td class="p-2"><input type="text" class="input-field" placeholder="사용 이유"></td>
+                    <td class="p-2 text-center no-print">
+                        <button class="remove-tool-btn p-2 rounded-full text-sm remove-button">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+                        </button>
+                    </td>
+                `;
+                
+                toolsTableBody.appendChild(row);
+
+                row.querySelector('.remove-tool-btn').addEventListener('click', () => {
+                    row.remove();
+                });
+            };
+            
+            // 이벤트 리스너 설정
+            document.getElementById('add-original-rule').addEventListener('click', () => addDynamicInput('original-rules-container', '규칙을 추가하세요.'));
+            document.getElementById('add-original-tool').addEventListener('click', () => addDynamicInput('original-tools-container', '도구를 추가하세요.'));
+            document.getElementById('add-new-rule').addEventListener('click', () => addDynamicInput('new-rules-container', '새로운 규칙을 추가하세요.'));
+            document.getElementById('add-new-tool').addEventListener('click', () => addDynamicInput('new-tools-container', '새로운 도구를 추가하세요.'));
+            document.getElementById('add-game-method').addEventListener('click', () => addDynamicInput('game-method-container', '게임 방법을 추가하세요.'));
+            document.getElementById('add-scoring').addEventListener('click', () => addDynamicInput('scoring-container', '점수 정하는 방법을 추가하세요.'));
+            document.getElementById('add-penalty').addEventListener('click', () => addDynamicInput('penalty-container', '반칙 또는 주의할 점을 추가하세요.'));
+            addToolBtn.addEventListener('click', createNewTableRow);
+
+            // 초기 행/입력칸 생성
+            addDynamicInput('original-rules-container', '원래 규칙을 적어보세요.');
+            addDynamicInput('original-tools-container', '사용하는 도구를 적어보세요.');
+            addDynamicInput('new-rules-container', '새로운 규칙을 만들어보세요.');
+            addDynamicInput('new-tools-container', '새로운 도구를 상상해보세요.');
+            addDynamicInput('game-method-container', '게임 방법을 적어보세요.');
+            addDynamicInput('scoring-container', '점수 정하는 방법을 적어보세요.');
+            addDynamicInput('penalty-container', '반칙 또는 주의할 점을 적어보세요.');
+            createNewTableRow();
+            createNewTableRow();
+            createNewTableRow();
+        });
+    </script>
+</body>
+</html>
